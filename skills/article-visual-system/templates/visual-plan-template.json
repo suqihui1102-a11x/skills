@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0",
+  "article_title": "分布式任务编排引擎 TaskFlow 架构范式（示例分镜计划）",
+  "article_genre": "product-forensics",
+  "primary_style_id": "01-warm-doodle-infographic",
+  "secondary_whiteboard_enabled": true,
+  "language_policy": {
+    "primary_language": "zh-CN",
+    "keep_english_terms": [
+      "TaskFlow",
+      "Data Plane",
+      "Control Plane",
+      "Worker Runtime",
+      "Pipeline",
+      "Request",
+      "Result",
+      "Final Output",
+      "Fan-in",
+      "dispatch_job",
+      "worker_exec",
+      "assign_job"
+    ]
+  },
+  "figures": [
+    {
+      "id": "fig_00_hero",
+      "section": "前言末尾 / L1 运营封面层",
+      "layer": "hero_banner",
+      "track": "ai_banner",
+      "style_id": "09-cinematic-and-hero-banners",
+      "variant": "cyber_ip_theme",
+      "aspect_ratio": "21:9",
+      "diagram_type": "hero_banner",
+      "title": "TaskFlow Runtime Workshop",
+      "subtitle": "",
+      "has_character_or_metaphor_props": true,
+      "subject_and_action": "身穿靛紫机能工装的工程师在暗夜工坊俯身调试模块化终端与分布式计算节点，背后蓝屏投影清晰的分层调度线框",
+      "nodes": [],
+      "avoid_from_previous": [],
+      "caption": "L1 运营封面层：主题定制氛围横幅，不叠广告字，绝不侵入正文推导区"
+    },
+    {
+      "id": "fig_01_arch_map",
+      "section": "一、TaskFlow 能力地图",
+      "layer": "body_concept",
+      "track": "ai_concept",
+      "style_id": "01-warm-doodle-infographic",
+      "is_style_anchor": true,
+      "uses_style_reference": false,
+      "aspect_ratio": "4:3",
+      "diagram_type": "layered_map",
+      "title": "TaskFlow 能力地图",
+      "subtitle": "从单次调用到弹性运行时",
+      "has_character_or_metaphor_props": true,
+      "left_illustration": "黑发黄毛衣工程师半跪手持放大镜，检视 6 块青绿与亮黄功能拼图（齿轮、代码、终端、文件夹、网络、图表）",
+      "nodes": [
+        "TaskFlow Core",
+        "Data Plane",
+        "Control Plane",
+        "Worker Runtime"
+      ],
+      "edges": [
+        {"from": "TaskFlow Core", "to": "Data Plane", "label": "任务与存储"},
+        {"from": "TaskFlow Core", "to": "Control Plane", "label": "生命周期"},
+        {"from": "Data Plane", "to": "Worker Runtime", "label": ""},
+        {"from": "Control Plane", "to": "Worker Runtime", "label": ""}
+      ],
+      "annotation": "用亮黄手绘椭圆圈注 Control Plane",
+      "avoid_from_previous": [],
+      "caption": "Style Anchor 母图：确立暖白底四色平涂与左 35% 右 65% 双栏版式"
+    },
+    {
+      "id": "fig_02_pipeline_loop",
+      "section": "三、从 worker_exec 看 Pipeline 编排模式",
+      "layer": "body_concept",
+      "track": "ai_concept",
+      "style_id": "01-warm-doodle-infographic",
+      "is_style_anchor": false,
+      "uses_style_reference": true,
+      "aspect_ratio": "4:3",
+      "diagram_type": "concept_loop",
+      "title": "Pipeline 编排",
+      "subtitle": "用脚本串起批量执行",
+      "has_character_or_metaphor_props": true,
+      "left_illustration": "工程师坐高脚凳在终端机前，手摇连接青绿色双齿轮的黄色摇柄，机器顶部弹出珊瑚红终端屏",
+      "nodes": [
+        "Request",
+        "dispatch_job",
+        "worker_exec",
+        "Result",
+        "继续重试？",
+        "Final Output"
+      ],
+      "edges": [
+        {"from": "Request", "to": "dispatch_job", "label": ""},
+        {"from": "dispatch_job", "to": "worker_exec", "label": ""},
+        {"from": "worker_exec", "to": "Result", "label": ""},
+        {"from": "Result", "to": "继续重试？", "label": ""},
+        {"from": "继续重试？", "to": "dispatch_job", "label": "是"},
+        {"from": "继续重试？", "to": "Final Output", "label": "否"}
+      ],
+      "annotation": "中间产物留在本地执行沙箱",
+      "avoid_from_previous": [
+        "放大镜人物",
+        "拼图块"
+      ],
+      "caption": "基于 fig_01_arch_map 母图派生，显式禁用放大镜与拼图防道具泄漏"
+    },
+    {
+      "id": "wb_03_exec_sequence",
+      "section": "三、一次作业派发经历了什么",
+      "layer": "protocol_whiteboard",
+      "track": "mermaid_whiteboard",
+      "style_id": "06-monochrome-mermaid-whiteboard",
+      "diagram_type": "sequence",
+      "title": "worker_exec 四方交互时序",
+      "participants": ["调用方", "网关", "TaskFlow Host", "Worker"],
+      "requires_exact_topology": true,
+      "nodes": ["调用方", "网关", "TaskFlow Host", "Worker"],
+      "mermaid_type": "sequenceDiagram",
+      "mermaid_body": [
+        "participant U as 调用方",
+        "participant G as 网关",
+        "participant H as TaskFlow Host",
+        "participant W as Worker",
+        "U->>G: 提交批量构建任务",
+        "G->>H: dispatch_job",
+        "H->>H: 鉴权与配额检查",
+        "H->>W: worker_exec",
+        "W-->>H: stdout / stderr / 状态",
+        "H-->>G: Result",
+        "G->>G: 聚合结果与状态",
+        "G-->>U: 返回进度或终态"
+      ],
+      "caption": "L3 精确协议白板：4 角色严格时序强制走 Mermaid 轨，确保零错字零漏箭"
+    },
+    {
+      "id": "fig_04_fanout_workers",
+      "section": "四、TaskFlow 的多 Worker 协同",
+      "layer": "body_concept",
+      "track": "ai_concept",
+      "style_id": "01-warm-doodle-infographic",
+      "is_style_anchor": false,
+      "uses_style_reference": true,
+      "aspect_ratio": "4:3",
+      "diagram_type": "fanout_fanin",
+      "title": "多 Worker 协同",
+      "subtitle": "拆分 · 执行 · 复用",
+      "has_character_or_metaphor_props": true,
+      "left_illustration": "协调者站立并手握青绿、亮黄、珊瑚红三条彩色飘带，向右连入三个并行 Worker 节点",
+      "nodes": [
+        "主调度器",
+        "抓取",
+        "计算",
+        "校验",
+        "Fan-in",
+        "统一交付"
+      ],
+      "edges": [
+        {"from": "主调度器", "to": "抓取", "label": "spawn"},
+        {"from": "主调度器", "to": "计算", "label": "spawn"},
+        {"from": "主调度器", "to": "校验", "label": "spawn"},
+        {"from": "抓取", "to": "Fan-in", "label": ""},
+        {"from": "计算", "to": "Fan-in", "label": ""},
+        {"from": "校验", "to": "Fan-in", "label": ""},
+        {"from": "Fan-in", "to": "统一交付", "label": ""},
+        {"from": "Fan-in", "to": "主调度器", "label": "assign_job"}
+      ],
+      "annotation": "从 Fan-in 返回分支的 assign_job 复用回路",
+      "avoid_from_previous": [
+        "放大镜人物",
+        "拼图块",
+        "终端机器",
+        "青绿齿轮",
+        "高脚凳"
+      ],
+      "caption": "累积排除前两张全部道具，实现全篇角色一致而道具零重复"
+    },
+    {
+      "id": "wb_05_worker_state",
+      "section": "四、任务完成后 Worker 会被销毁吗",
+      "layer": "protocol_whiteboard",
+      "track": "mermaid_whiteboard",
+      "style_id": "06-monochrome-mermaid-whiteboard",
+      "diagram_type": "state_machine",
+      "title": "Worker 生命周期状态机",
+      "requires_exact_topology": true,
+      "nodes": ["运行中", "空闲"],
+      "mermaid_type": "stateDiagram-v2",
+      "mermaid_body": [
+        "[*] --> 运行中: spawn_worker",
+        "运行中 --> 运行中: send_signal",
+        "运行中 --> 空闲: 完成当前批次 / drain_worker",
+        "空闲 --> 空闲: send_signal（不唤醒）",
+        "空闲 --> 运行中: assign_job"
+      ],
+      "caption": "L3 状态机白板：刻意不画终态圆圈，精准呼应常驻池化复用设计"
+    },
+    {
+      "id": "shot_06_parallel_run",
+      "section": "四、真实并行实跑实证",
+      "layer": "empirical_proof",
+      "track": "empirical_screenshot",
+      "style_id": "empirical-screenshot",
+      "diagram_type": "screenshot",
+      "title": "并行子任务终端实跑实录",
+      "nodes": [],
+      "annotation_spec": {
+        "highlight_boxes": 1,
+        "box_color": "#00A2FF",
+        "box_note": "并行分裂出 3 个独立子任务，结果回收后由主调度器统一交付"
+      },
+      "caption": "L3 实证层：原生暗黑终端截图 + 单处 #00A2FF 天蓝细框轻量标注"
+    }
+  ]
+}
